@@ -1,0 +1,75 @@
+【別々に定義する場合】
+% 通常の \mathbb を保持し，bboldフォントを使う
+\DeclareMathAlphabet{\bbold}{U}{bbold}{m}{n}
+
+% 自作フォント，CMMB10kubo.otfを\kuboldコマンドで使う
+\usepackage{luatexja-fontspec}% \usepackage{fontspec}でもよい
+\newfontfamily\CMMBkuboFont{CMMB10kubo.otf}
+\DeclareRobustCommand{\kubold}[1]{\text{\CMMBkuboFont #1}}
+
+% 数字にstixbbフォントを使う
+\DeclareFontEncoding{LS1}{}{}
+\DeclareFontSubstitution{LS1}{stix}{m}{n}
+\DeclareFontFamily{LS1}{stixbb}{\skewchar\font127}
+\DeclareFontShape{LS1}{stixbb}{m}{n}{<-> stix-mathbb}{}
+\DeclareMathAlphabet{\stixbb}{LS1}{stixbb}{m}{n}
+
+
+
+【上の定義を発展させる】
+% 通常の \mathbb を保持し，bboldフォントを使う
+\DeclareMathAlphabet{\bbold}{U}{bbold}{m}{n}
+
+% 自作フォント，CMMB10kubo.otfを\kuboldコマンドで使う
+\usepackage{luatexja-fontspec}% \usepackage{fontspec}でもよい
+\newfontfamily\CMMBkuboFont{CMMB10kubo.otf}
+%\DeclareRobustCommand{\kubold}[1]{\text{\CMMBkuboFont #1}}
+
+% 数字にstixbbフォントを使う
+\DeclareFontEncoding{LS1}{}{}
+\DeclareFontSubstitution{LS1}{stix}{m}{n}
+\DeclareFontFamily{LS1}{stixbb}{\skewchar\font127}
+\DeclareFontShape{LS1}{stixbb}{m}{n}{<-> stix-mathbb}{}
+\DeclareMathAlphabet{\stixbb}{LS1}{stixbb}{m}{n}
+
+
+\ExplSyntaxOn
+% 1文字ずつフォントを振り分ける
+\cs_new_protected:Npn \kubold_char:n #1
+% 英小文字
+{ \str_if_in:nnTF {abcdefghijklmnopqrstuvwxyz} {#1}
+ { \text{\CMMBkuboFont #1} }
+% 英大文字
+ { \str_if_in:nnTF {ABCDEFGHIJKLMNOPQRSTUVWXYZ} {#1}
+  { \ensuremath{\mathbb{#1}} }
+% 数字
+  { \str_if_in:nnTF {0123456789} {#1}
+   { \ensuremath{\stixbb{#1}} }
+% その他の文字
+   { #1 }  }   } 
+}
+% 引数を1文字ずつ処理する
+\DeclareRobustCommand{\kubold}[1]
+{ \tl_map_inline:nn {#1} {\kubold_char:n {##1}} }
+\ExplSyntaxOff
+
+
+
+【使い分けるグループ分けの変更】
+\ExplSyntaxOn
+% 1文字ずつフォントを振り分ける
+\cs_new_protected:Npn \kubold_char:n #1
+% 英小文字と数字
+{\str_if_in:nnTF {abcdefghijklmnopqrstuvwxyz0123456789} {#1}
+  { \text{\CMMBkuboFont #1} }
+% 英大文字
+{\str_if_in:nnTF {ABCDEFGHIJKLMNOPQRSTUVWXYZ} {#1}
+  { \ensuremath{\mathbb{#1}} }
+% その他の文字
+{ #1  }  }
+}
+
+% 引数を1文字ずつ処理する
+\DeclareRobustCommand{\kubold}[1]
+{ \tl_map_inline:nn {#1}  {\kubold_char:n {##1} }}
+\ExplSyntaxOff
